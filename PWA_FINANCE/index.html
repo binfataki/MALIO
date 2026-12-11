@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d2d66">
+  <meta name="description" content="PWA Finance ELIMU — consultation financière en lecture seule">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>ELIMU Finance</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="../assets/school-logo.png" alt="Logo de l'établissement" onerror="this.style.display='none'"><div><strong>ELIMU Finance</strong><span>Consultation financière</span></div></div>
+    <div class="top-actions"><span id="networkBadge" class="badge">Hors connexion</span><button id="syncSupabase" class="button button-gold">Actualiser Supabase</button><button id="syncPc" class="button button-outline">Lire le PC (Wi‑Fi)</button></div>
+  </header>
+  <main id="app" class="shell"></main>
+  <nav id="nav" class="bottom-nav" aria-label="Navigation principale">
+    <button data-view="dashboard" class="active">Tableau de bord</button><button data-view="operations">Opérations</button><button data-view="settings">Réglages</button>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../shared-config.js?v=20261211-shared-1"></script>
+  <script src="./config.js?v=20261211-shared-1"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

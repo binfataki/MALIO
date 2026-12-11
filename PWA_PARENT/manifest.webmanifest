@@ -1,0 +1,1 @@
+{"name":"Portail parent","short_name":"Portail parent","description":"Suivi scolaire de vos enfants.","start_url":"./","scope":"./","display":"standalone","background_color":"#f2f5fa","theme_color":"#12356f","lang":"fr","icons":[{"src":"../assets/school-logo.png","sizes":"any","type":"image/png","purpose":"any"}]}

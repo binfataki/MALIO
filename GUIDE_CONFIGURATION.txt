@@ -1,0 +1,139 @@
+GUIDE DE CONFIGURATION ELIMU
+============================
+
+Ce guide explique où trouver chaque valeur du logiciel ELIMU et des PWAs.
+
+IMPORTANT
+---------
+Ne jamais publier une clé secrète, une clé service_role, une clé privée VAPID
+ou le fichier SUPABASE_SECRETS_ECOLE.txt dans GitHub.
+
+
+1. FICHIER .env DU LOGICIEL ELIMU PC
+------------------------------------
+
+Emplacement :
+  - à côté de ELIMU.exe dans la version installée ; ou
+  - à la racine de LOGICIEL_SOURCE pendant les tests.
+
+Configuration minimale :
+
+ELIMU_SUPABASE_ENABLED=1
+ELIMU_SUPABASE_URL=https://TON-PROJET.supabase.co
+ELIMU_SUPABASE_SERVICE_ROLE_KEY=TA_CLE_SECRETE
+ELIMU_SUPABASE_PUSH_INTERVAL=15
+
+ELIMU_SUPABASE_ENABLED
+  Mettre 1 pour activer la synchronisation Supabase.
+
+ELIMU_SUPABASE_URL
+  Supabase Dashboard > Project Settings > API.
+  Copier l'URL du projet, qui ressemble à :
+  https://xxxxxxxx.supabase.co
+
+ELIMU_SUPABASE_SERVICE_ROLE_KEY
+  Supabase Dashboard > Project Settings > API Keys.
+  Utiliser la clé secrète/service_role du serveur.
+  Cette clé est réservée au logiciel PC et au serveur.
+  Ne jamais la mettre dans une PWA, shared-config.js ou GitHub.
+
+ELIMU_SUPABASE_PUSH_INTERVAL
+  Intervalle de synchronisation en secondes.
+  15 convient généralement. Cette valeur est facultative.
+
+Les valeurs suivantes sont facultatives :
+
+ELIMU_HOST=127.0.0.1
+ELIMU_PORT=5173
+ELIMU_DATA_DIR=D:\ELIMU_DATA
+
+
+2. FICHIER shared-config.js DES PWAs
+------------------------------------
+
+Emplacement :
+  IMPORT_GITHUB/shared-config.js
+
+Valeurs à remplir :
+
+supabaseUrl
+  Même URL que ELIMU_SUPABASE_URL.
+
+supabasePublishableKey
+  Supabase Dashboard > Project Settings > API Keys.
+  Copier la clé Publishable/anon.
+  Cette clé peut être utilisée dans une PWA.
+  Ne pas utiliser la clé secret/service_role ici.
+
+mobilePwaToken
+  Le fichier CONFIGURER_ECOLE.bat peut le générer automatiquement.
+  Il doit ensuite être enregistré dans Supabase comme secret Edge Function
+  nommé MOBILE_PWA_TOKEN.
+
+webPushVapidPublicKey
+  Le fichier CONFIGURER_ECOLE.bat peut générer automatiquement cette clé.
+  La clé publique va dans shared-config.js.
+  La clé privée correspondante va uniquement dans les secrets Supabase.
+
+supabaseFunctionUrl
+  Ne rien remplir manuellement : le fichier la construit automatiquement avec
+  l'URL Supabase et /functions/v1/portal-api.
+
+
+3. SECRETS DE LA FONCTION EDGE SUPABASE
+---------------------------------------
+
+Emplacement :
+  Supabase Dashboard > Project Settings > Edge Functions > Secrets
+
+Le fichier CONFIGURER_ECOLE.bat prépare ces valeurs dans :
+  MOBILE/SUPABASE_SECRETS_ECOLE.txt
+
+À ajouter dans Supabase :
+
+MOBILE_PWA_TOKEN
+  Même valeur que mobilePwaToken.
+
+OWNER_TOKEN
+  Code d'accès du propriétaire.
+  Le fichier CONFIGURER_ECOLE.bat peut le générer.
+
+WEB_PUSH_VAPID_PUBLIC_KEY
+  Même valeur que webPushVapidPublicKey.
+
+WEB_PUSH_VAPID_PRIVATE_KEY
+  Clé privée générée avec la clé publique.
+  Ne jamais la publier.
+
+WEB_PUSH_VAPID_SUBJECT
+  Adresse de contact, par exemple :
+  mailto:administrateur@ecole.example
+
+Autres secrets déjà utilisés par l'Edge Function selon les modules activés :
+  ELIMU_SUPABASE_SECRET_KEY
+  SUPABASE_PHOTOS_BUCKET
+  PARENT_SESSION_SECRET
+  OWNER_CRON_TOKEN
+
+Ces valeurs restent côté Supabase et ne vont jamais dans une PWA.
+
+
+4. PROCÉDURE SIMPLE POUR UNE NOUVELLE ÉCOLE
+--------------------------------------------
+
+1. Ouvrir IMPORT_GITHUB/CONFIGURER_ECOLE.bat.
+2. Saisir l'URL Supabase.
+3. Saisir la clé Publishable/anon.
+4. Laisser le programme générer les tokens et les clés VAPID.
+5. Remplacer le logo dans assets/school-logo.png.
+6. Importer le contenu de IMPORT_GITHUB dans GitHub.
+7. Copier les valeurs de SUPABASE_SECRETS_ECOLE.txt dans Supabase Edge Functions.
+8. Ne pas importer SUPABASE_SECRETS_ECOLE.txt dans GitHub.
+
+
+5. GOOGLE SHEETS DE SECOURS
+---------------------------
+
+Apps Script reste un secours éventuel. Son URL n'est pas indispensable au
+fonctionnement normal des PWAs Supabase. Elle peut être ajoutée uniquement si
+le mode de secours Google Sheets est réellement utilisé.

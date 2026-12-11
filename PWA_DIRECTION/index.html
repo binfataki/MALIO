@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d2d66">
+  <meta name="description" content="ELIMU Mobile : élèves, photos, présences et consultation hors connexion">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="../assets/school-logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="status-overrides.css">
+  <title>ELIMU Mobile</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="../assets/school-logo.png" alt="Logo de l'établissement"><div><strong>ELIMU Mobile</strong><span id="school-name">Établissement</span></div></div>
+    <button id="syncBtn" class="button button-quiet" type="button" aria-label="Synchroniser maintenant">Synchroniser</button>
+  </header>
+  <main id="app" class="shell"></main>
+  <nav id="bottomNav" class="bottom-nav" aria-label="Navigation principale">
+    <button data-view="home" type="button"><span>⌂</span>Accueil</button>
+    <button data-view="search" type="button"><span>⌕</span>Recherche</button>
+    <button data-view="attendance" type="button"><span>✓</span>Présences</button>
+    <button data-view="teacher" type="button"><span>▣</span>Salaires</button>
+    <button data-view="settings" type="button"><span>⚙</span>Réglages</button>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../shared-config.js?v=20261211-shared-1"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

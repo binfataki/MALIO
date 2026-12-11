@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Établissement scolaire — Portail parent</title>
+<meta name="theme-color" content="#092c63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portail parent">
+<link rel="icon" href="../assets/school-logo.png">
+<link rel="apple-touch-icon" href="../assets/school-logo.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css?v=20261209-refresh-1"><link rel="stylesheet" href="./motion.css?v=20261209-refresh-1">
+</head>
+<body>
+<header class="topbar">
+  <img src="../assets/school-logo.png" alt="Logo de l’établissement" width="46" height="46">
+  <div class="titles"><h1 id="school-name">Établissement scolaire</h1><small id="app-subtitle">Portail parent · suivi scolaire</small></div>
+  <div class="topbar-actions">
+    <button id="refresh-btn" class="topbar-action refresh-action hidden" type="button" onclick="App.refresh()" aria-label="Actualiser les données">↻ <span>Actualiser</span></button>
+    <button id="logout-btn" class="topbar-action hidden" type="button" onclick="App.confirmLogout()">Quitter</button>
+    <span id="status-pill" class="status-pill offline" role="status">Hors ligne</span>
+  </div>
+</header>
+<aside id="contact-sidebar" class="contact-fab hidden" aria-label="Contacter la direction">
+  <a id="contact-direction-link" class="whatsapp-btn" href="#" target="_blank" rel="noopener">
+    <img src="./assets/static/whatsapp-icon.png" alt="" width="24" height="24"><span>Contacter la direction</span>
+  </a>
+</aside>
+<main id="app"><noscript><div class="card">Activez JavaScript pour utiliser le portail.</div></noscript></main>
+<nav id="bottom-nav" class="bottom-nav hidden" aria-label="Navigation principale">
+  <button type="button" data-page="home" onclick="App.goHome()"><span aria-hidden="true">⌂</span><small>Accueil</small></button>
+  <button type="button" data-page="children" class="children-nav-btn" onclick="App.showChildren()"><span aria-hidden="true">♙</span><small>Mes enfants</small></button>
+  <button id="bottom-back" class="bottom-back-btn hidden" type="button" onclick="App.goBack()" aria-label="Retour à la page précédente"><span aria-hidden="true">←</span><small>Retour</small></button>
+</nav>
+<script src="../shared-config.js?v=20261211-shared-1"></script>
+<script src="./config.js?v=20261211-shared-1"></script>
+<script src="./sync-schedule.js?v=20261209-refresh-1"></script>
+<script src="./portal-config.js?v=20261209-refresh-1"></script>
+<script src="./api.js?v=20261209-refresh-1"></script>
+<script src="./storage.js?v=20261209-refresh-1"></script>
+<script src="./app.js?v=20261209-refresh-1"></script><script src="./motion.js?v=20261209-refresh-1"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });</script>
+</body>
+</html>
+
