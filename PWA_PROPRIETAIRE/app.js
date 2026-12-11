@@ -127,14 +127,18 @@
   async function enablePush() {
     const cfg = window.ELIMU_ESTABLISHMENT_CONFIG || {};
     if (!cfg.webPushVapidPublicKey || cfg.webPushVapidPublicKey.indexOf("VOTRE_") === 0) throw new Error("La clé publique VAPID n'est pas configurée.");
+    if (!window.isSecureContext) throw new Error("Les notifications exigent HTTPS. Ouvrez le portail depuis GitHub Pages, pas en fichier local.");
     if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("Les notifications push ne sont pas prises en charge ici.");
     const permission = await Notification.requestPermission();
-    if (permission !== "granted") throw new Error("Permission de notification refusée.");
+    if (permission !== "granted") throw new Error(permission === "denied" ? "Notifications bloquées par le navigateur : autorisez-les dans les réglages du site puis réessayez." : "Permission de notification non accordée.");
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(cfg.webPushVapidPublicKey) });
-    const response = await fetch(cfg.supabaseFunctionUrl, { method: "POST", headers: { "Content-Type": "application/json", ...(cfg.supabasePublishableKey ? { apikey: cfg.supabasePublishableKey } : {}) }, body: JSON.stringify({ action: "ownerPushSubscribe", code: state.ownerCode, subscription: subscription.toJSON() }), cache: "no-store" });
+    const ownerCode = String(state.ownerCode || "").trim() || String(window.prompt("Code propriétaire pour activer les notifications :") || "").trim();
+    if (!ownerCode) throw new Error("Le code propriétaire est nécessaire pour enregistrer cet appareil.");
+    state.ownerCode = ownerCode;
+    const response = await fetch(cfg.supabaseFunctionUrl, { method: "POST", headers: { "Content-Type": "application/json", ...(cfg.supabasePublishableKey ? { apikey: cfg.supabasePublishableKey } : {}) }, body: JSON.stringify({ action: "ownerPushSubscribe", code: ownerCode, subscription: subscription.toJSON() }), cache: "no-store" });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Abonnement push impossible.");
+    if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Abonnement push impossible. Vérifiez le code propriétaire.");
     $("#enable-notifications").textContent = "Notifications activées";
     $("#enable-notifications").disabled = true;
   }
@@ -207,6 +211,7 @@
       if (!alreadyListed) state.financial.push({ id: operationId, direction: "out", type: o.libelle || "Dépense", person: o.objet || "Établissement", label: o.motif || o.libelle, amount: o.montant, currency: o.devise || currency, date: o.date, actor: o.enregistrePar });
     });
     renderPeriod();
+    offerPushButton();
   }
   function renderPeriod() {
     const period = selectedPeriod(), rows = state.financial.filter(r => inPeriod(r.date, period)), s = state.data?.synthese || {}, currency = s.devise || "USD";

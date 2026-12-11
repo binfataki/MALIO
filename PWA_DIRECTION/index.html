@@ -14,7 +14,7 @@
 <body>
   <header class="topbar">
     <div class="brand"><img src="../assets/school-logo.png" alt="Logo de l'établissement"><div><strong>ELIMU Mobile</strong><span id="school-name">Établissement</span></div></div>
-    <button id="syncBtn" class="button button-quiet" type="button" aria-label="Synchroniser maintenant">Synchroniser</button>
+    <div class="top-actions"><button id="pcPairingBtn" class="button button-quiet" type="button">Scanner QR du PC</button><button id="syncBtn" class="button button-quiet" type="button" aria-label="Synchroniser maintenant">Synchroniser</button></div>
   </header>
   <main id="app" class="shell"></main>
   <nav id="bottomNav" class="bottom-nav" aria-label="Navigation principale">
@@ -25,6 +25,16 @@
     <button data-view="settings" type="button"><span>⚙</span>Réglages</button>
   </nav>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="pairingDialog" class="pairing-dialog">
+    <form method="dialog" class="card pairing-card">
+      <div class="row"><div><div class="eyebrow">Connexion locale</div><h2>Synchroniser avec ELIMU PC</h2></div><button class="button button-outline" value="cancel" type="submit">Fermer</button></div>
+      <p class="muted">Scannez le QR affiché dans Paramètres → Application mobile du logiciel ELIMU.</p>
+      <video id="pairingVideo" class="pairing-video" autoplay muted playsinline hidden></video>
+      <p id="pairingStatus" class="helper">La caméra sera utilisée uniquement pour lire le QR de connexion.</p>
+      <textarea id="pairingText" class="input" rows="3" placeholder="Ou collez le contenu du QR"></textarea>
+      <div class="actions"><button id="startPairingScan" class="button button-gold" type="button">Ouvrir la caméra</button><button id="applyPairing" class="button button-primary" type="button">Appliquer</button></div>
+    </form>
+  </dialog>
   <script src="../shared-config.js?v=20261211-shared-1"></script>
   <script src="app.js" defer></script>
 </body>
