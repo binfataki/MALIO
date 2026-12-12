@@ -1,5 +1,5 @@
-const CACHE = "elimu-owner-pwa-20261212-push-v5";
-const CORE = ["./", "./index.html", "./styles.css?v=20261211-pro-2", "./app.js?v=20261212-push-1", "./config.js?v=20261211-pro-3", "../shared-config.js?v=20261211-shared-1", "./motion.css?v=20261102-pro-1", "./motion.js?v=20261102-pro-1", "./manifest.webmanifest", "../assets/school-logo.png"];
+const CACHE = "elimu-owner-pwa-20261212-live-v6";
+const CORE = ["./", "./index.html", "./styles.css?v=20261211-pro-2", "./app.js?v=20261212-live-1", "./config.js?v=20261211-pro-3", "../shared-config.js?v=20261211-shared-1", "./motion.css?v=20261102-pro-1", "./motion.js?v=20261102-pro-1", "./manifest.webmanifest", "../assets/school-logo.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(CORE.map((u) => c.add(u)))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("push", (e) => {

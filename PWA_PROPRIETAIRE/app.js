@@ -170,14 +170,15 @@
   }
   function startAutoRefresh() {
     if (state.refreshTimer) clearTimeout(state.refreshTimer);
-    const next = nextRefreshAt();
+    // Les opérations financières doivent apparaître rapidement dans le
+    // tableau propriétaire, même entre deux créneaux de synthèse.
     state.refreshTimer = setTimeout(() => {
       if (!document.hidden && navigator.onLine) {
         load().catch(() => { $("#sync-status").textContent = "Actualisation en attente"; startAutoRefresh(); });
       } else {
         startAutoRefresh();
       }
-    }, Math.max(1000, next.getTime() - Date.now()));
+    }, 30000);
   }
   function render(data) {
     $("#login").classList.add("hidden"); $("#empty").classList.add("hidden"); $("#dashboard").classList.remove("hidden");
