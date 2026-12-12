@@ -108,4 +108,5 @@ select,input{border-color:#b9cbe1;background:#fff}select:hover,input:hover{borde
 .summary-grid{gap:12px}.metric{border-radius:15px;padding:16px;box-shadow:var(--shadow);transition:transform 150ms ease,box-shadow 150ms ease}.metric:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(23,55,104,.12)}.metric strong{font-size:28px}
 .flow-card{border-radius:12px;padding:14px 16px}.operation{padding:14px 2px}.operation-dot{box-shadow:0 0 0 4px rgba(228,179,41,.12)}
 .login-shell{min-height:58vh}.login-card{padding:28px 22px}.qr-primary-button{border-radius:16px;box-shadow:0 12px 26px rgba(31,98,189,.2)}
+.qr-scanner .torch-button{margin-top:2px}
 

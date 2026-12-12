@@ -256,6 +256,7 @@ button{font-weight:700;box-shadow:0 3px 8px rgba(8,45,102,.12)}button.secondary{
   .bottom-nav button{padding-left:4px;padding-right:4px}.bottom-nav button span{font-size:21px}
 }
 @media (min-width:640px){main{padding-top:30px}.card{padding:24px}.bottom-nav{padding:10px 14px 12px}}
+.qr-scanner .torch-button{width:100%;margin-top:2px}
 
 /* Photos des enfants fournies par Supabase Storage, avec repli sur l'initiale. */
 .child-avatar{overflow:hidden}

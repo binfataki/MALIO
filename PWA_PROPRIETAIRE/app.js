@@ -67,9 +67,10 @@
     video.srcObject = state.scanner;
     const torchTrack = state.scanner.getVideoTracks?.()[0];
     const torchButton = document.getElementById("owner-torch");
-    if (torchTrack?.getCapabilities?.().torch && !torchButton) {
-      const button = document.createElement("button"); button.id = "owner-torch"; button.type = "button"; button.className = "quiet"; button.textContent = "Allumer le flash";
-      let torchOn = false; button.onclick = async () => { torchOn = !torchOn; try { await torchTrack.applyConstraints({ advanced: [{ torch: torchOn }] }); button.textContent = torchOn ? "Éteindre le flash" : "Allumer le flash"; } catch (_) { button.textContent = "Flash indisponible"; } };
+    if (!torchButton) {
+      const supported = Boolean(torchTrack?.getCapabilities?.().torch);
+      const button = document.createElement("button"); button.id = "owner-torch"; button.type = "button"; button.className = "quiet torch-button"; button.textContent = supported ? "Allumer le flash" : "Flash indisponible sur cet appareil"; button.disabled = !supported;
+      let torchOn = false; button.onclick = async () => { torchOn = !torchOn; try { await torchTrack.applyConstraints({ advanced: [{ torch: torchOn }] }); button.textContent = torchOn ? "Éteindre le flash" : "Allumer le flash"; } catch (_) { button.textContent = "Flash indisponible"; button.disabled = true; } };
       video.insertAdjacentElement("afterend", button);
     }
     await video.play();

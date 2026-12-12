@@ -2,4 +2,6 @@
 .photo-hero{justify-content:center;text-align:center;flex-direction:column}.photo-hero>div{display:grid;justify-items:center}.photo-hero .avatar.large{width:150px;height:150px;border-width:4px}.photo-hero .status{font-size:1rem;padding:9px 18px;margin-top:12px;letter-spacing:.02em}
 .student-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.student-actions .button{flex:0 0 auto}
 .recent-payments summary{cursor:pointer;font-weight:800;color:#0d2d66;padding:4px 0}.recent-payments[open] summary{margin-bottom:8px}.recent-payments .payment:last-child{border-bottom:0}
-.direction-scan-cta{display:flex;justify-content:center;padding:24px}.direction-scan-cta .button{min-width:220px}.compact-sync{display:flex;justify-content:space-between;gap:16px;padding:14px 18px;font-size:.92rem;flex-wrap:wrap}
+.direction-scan-cta{display:flex;justify-content:center;align-items:stretch;gap:10px;flex-wrap:wrap;padding:24px}.direction-scan-cta .button{min-width:220px;flex:1 1 220px}.compact-sync{display:flex;justify-content:space-between;gap:16px;padding:14px 18px;font-size:.92rem;flex-wrap:wrap}
+@media(max-width:700px){.direction-scan-cta{display:grid;grid-template-columns:1fr;gap:10px;padding:18px 15px}.direction-scan-cta .button{width:100%;min-width:0;flex:0 0 auto;white-space:normal}.direction-scan-cta .button-gold{order:1}.direction-scan-cta .button-outline{order:2}}
+@media(min-width:701px){.bottom-nav{position:fixed!important;left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;transform:none}}
