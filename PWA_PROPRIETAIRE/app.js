@@ -2,6 +2,7 @@
   const $ = selector => document.querySelector(selector);
   const REFRESH_HOURS = [6, 12, 18];
   const state = { fin: 12, ops: 10, data: null, financial: [], operations: [], refreshTimer: null, ownerCode: "", scanner: null, scanFrame: null };
+  window.ELIMU_OWNER_STATE = state;
   const cacheKey = () => "elimu-owner-dashboard:" + String((window.ELIMU_ESTABLISHMENT_CONFIG || {}).supabaseFunctionUrl || "default").replace(/[^a-z0-9]/gi, "_");
   const saveCache = data => { try { localStorage.setItem(cacheKey(), JSON.stringify({ savedAt: new Date().toISOString(), data })); } catch (_) {} };
   const readCache = () => { try { const value = JSON.parse(localStorage.getItem(cacheKey()) || "null"); return value && value.data ? value : null; } catch (_) { return null; } };
@@ -51,6 +52,7 @@
     state.scanner = null;
     const video = $("#owner-video");
     if (video) video.srcObject = null;
+    document.getElementById("owner-torch")?.remove();
     $("#owner-scanner").classList.add("hidden");
   }
   async function startScanner() {
@@ -63,6 +65,13 @@
     $("#scanner-status").textContent = "Autorisez la caméra puis présentez le QR code.";
     state.scanner = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
     video.srcObject = state.scanner;
+    const torchTrack = state.scanner.getVideoTracks?.()[0];
+    const torchButton = document.getElementById("owner-torch");
+    if (torchTrack?.getCapabilities?.().torch && !torchButton) {
+      const button = document.createElement("button"); button.id = "owner-torch"; button.type = "button"; button.className = "quiet"; button.textContent = "Allumer le flash";
+      let torchOn = false; button.onclick = async () => { torchOn = !torchOn; try { await torchTrack.applyConstraints({ advanced: [{ torch: torchOn }] }); button.textContent = torchOn ? "Éteindre le flash" : "Allumer le flash"; } catch (_) { button.textContent = "Flash indisponible"; } };
+      video.insertAdjacentElement("afterend", button);
+    }
     await video.play();
     const scan = async () => {
       if (!state.scanner) return;
