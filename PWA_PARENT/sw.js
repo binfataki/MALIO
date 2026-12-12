@@ -1,4 +1,4 @@
-const CACHE = "elimu-parent-pwa-20261211-fix-v2";
+const CACHE = "elimu-parent-pwa-20261212-communique-push-v3";
 const CORE = ["./", "./index.html", "./styles.css?v=20261209-parent-photo-1", "./config.js?v=20261209-parent-photo-1", "../shared-config.js?v=20261211-shared-1", "./sync-schedule.js?v=20261209-parent-photo-1", "./portal-config.js?v=20261209-parent-photo-1", "./api.js?v=20261209-parent-photo-1", "./storage.js?v=20261209-parent-photo-1", "./app.js?v=20261209-parent-photo-1", "./motion.js?v=20261209-parent-photo-1", "./motion.css?v=20261209-parent-photo-1", "./manifest.webmanifest", "../assets/school-logo.png", "./assets/static/whatsapp-icon.png"];
 
 self.addEventListener("install", (event) => {
@@ -7,6 +7,24 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : "" }; }
+  const title = data.title || "Nouveau communiqué";
+  const options = { body: data.body || "Un nouveau communiqué est disponible.", tag: data.tag || "elimu-communique", icon: "../assets/school-logo.png", badge: "../assets/school-logo.png", data: { url: data.url || "./#home" } };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || "./#home", self.location.origin).href;
+  event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const existing = list.find((client) => "focus" in client);
+    if (existing) { existing.navigate(url); return existing.focus(); }
+    return clients.openWindow(url);
+  }));
 });
 
 // Réseau d'abord (données et code toujours à jour), cache en secours.

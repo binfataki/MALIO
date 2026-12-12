@@ -14,7 +14,7 @@
   }
   async function loadTeachers(){
     const box=document.querySelector('#teacherPresenceList');if(!box)return;
-    try{const d=await financeRequest('/reference/snapshot','GET',null,null,null,[['section','teachers'],['limit','500']]);teachers=d.items||[];renderTeacherRows()}catch(e){box.innerHTML=`<div class="notice warn">Impossible de charger les enseignants : ${escValue(e.message)}</div>`}
+    try{if(!financePaired()&&Array.isArray(state.teachers)&&state.teachers.length){teachers=state.teachers;renderTeacherRows();return}const d=await financeRequest('/reference/snapshot','GET',null,null,null,[['section','teachers'],['limit','500']]);teachers=d.items||[];renderTeacherRows()}catch(e){if(Array.isArray(state.teachers)&&state.teachers.length){teachers=state.teachers;renderTeacherRows();return}box.innerHTML=`<div class="notice warn">Impossible de charger les enseignants : ${escValue(e.message)}</div>`}
   }
   async function scanTeacher(){
     const video=document.querySelector('#teacherAttendanceVideo'),status=document.querySelector('#teacherPresenceStatus');
@@ -28,10 +28,10 @@
   }
   async function submitTeacherPresence(){
     const msg=document.querySelector('#teacherPresenceStatus'),codes=selectedCodes();if(!codes.length){msg.textContent='Sélectionnez ou scannez au moins un enseignant.';return}
-    if(!financePaired()){msg.textContent='Liez d’abord la PWA Finance au PC dans Réglages.';return}
-    try{if(!state.config.financeUserId){const code=prompt('Code opérateur ELIMU Finance :');if(!code)throw Error('Connexion opérateur annulée.');await loginFinance(code)}
+    try{if(financePaired()&&!state.config.financeUserId){const code=prompt('Code opérateur ELIMU Finance :');if(!code)throw Error('Connexion opérateur annulée.');await loginFinance(code)}
       const day=today(),existing=new Set((state.queue||[]).filter(x=>x.type==='PRESENCE_ENSEIGNANT'&&String(x.executedAtDevice||'').slice(0,10)===day).map(x=>String(x.payload?.teacherCode||'')));
       const fresh=codes.filter(code=>!existing.has(String(code)));if(!fresh.length){msg.textContent='Ces enseignants sont déjà en attente de pointage pour aujourd’hui.';return}
+      if(!financePaired()){const c=state.config||{};const r=await fetch(String(c.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/portal-api',{method:'POST',headers:{'Content-Type':'application/json',apikey:c.supabaseToken||''},body:JSON.stringify({action:'mobileTeacherAttendancePush',mobileToken:c.mobilePwaToken||'',records:fresh.map(code=>({recordId:crypto.randomUUID(),teacherCode:code,date:day,status:'PRESENT'}))})});const d=await r.json();if(!r.ok||d.ok===false)throw Error(d.message||d.error||'Envoi Supabase refusé');if(navigator.vibrate)navigator.vibrate(50);msg.textContent=`${d.accepted||fresh.length} présence(s) envoyée(s) à Supabase.`;render();return}
       fresh.forEach(code=>{const op={operationId:crypto.randomUUID(),sequence:Number(state.config.nextSequence||1),type:'PRESENCE_ENSEIGNANT',userId:state.config.financeUserId,executedAtDevice:new Date().toISOString(),payload:{teacherCode:code},summary:`Présence enseignant · ${code}`};state.config.nextSequence=op.sequence+1;state.queue=(state.queue||[]).concat(op)});save();if(navigator.vibrate)navigator.vibrate(50);msg.textContent=`${fresh.length} présence(s) enregistrée(s) localement.`;try{await pushQueue();msg.textContent='Présence(s) envoyée(s) au PC.'}catch(e){msg.textContent=`Conservée(s) localement : ${e.message}`}render();
     }catch(e){msg.textContent=e.message}
   }

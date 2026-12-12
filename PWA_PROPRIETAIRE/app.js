@@ -132,13 +132,13 @@
     const permission = await Notification.requestPermission();
     if (permission !== "granted") throw new Error(permission === "denied" ? "Notifications bloquées par le navigateur : autorisez-les dans les réglages du site puis réessayez." : "Permission de notification non accordée.");
     const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(cfg.webPushVapidPublicKey) });
+    const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(cfg.webPushVapidPublicKey) });
     const ownerCode = String(state.ownerCode || "").trim() || String(window.prompt("Code propriétaire pour activer les notifications :") || "").trim();
     if (!ownerCode) throw new Error("Le code propriétaire est nécessaire pour enregistrer cet appareil.");
     state.ownerCode = ownerCode;
     const response = await fetch(cfg.supabaseFunctionUrl, { method: "POST", headers: { "Content-Type": "application/json", ...(cfg.supabasePublishableKey ? { apikey: cfg.supabasePublishableKey } : {}) }, body: JSON.stringify({ action: "ownerPushSubscribe", code: ownerCode, subscription: subscription.toJSON() }), cache: "no-store" });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Abonnement push impossible. Vérifiez le code propriétaire.");
+    if (!response.ok || !data.ok) throw new Error(data.message || data.error || `Abonnement push impossible (${response.status}). Vérifiez le code propriétaire et le déploiement Supabase.`);
     $("#enable-notifications").textContent = "Notifications activées";
     $("#enable-notifications").disabled = true;
   }

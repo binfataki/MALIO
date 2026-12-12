@@ -6,7 +6,8 @@ window.ELIMU_ESTABLISHMENT_CONFIG = {
   configVersion: shared.configVersion || "",
   supabaseUrl: shared.supabaseUrl || "",
   supabaseFunctionUrl: shared.supabaseFunctionUrl || "",
-  supabasePublishableKey: shared.supabasePublishableKey || ""
+  supabasePublishableKey: shared.supabasePublishableKey || "",
+  webPushVapidPublicKey: shared.webPushVapidPublicKey || ""
 };
 
 window.ELIMU_APPS_SCRIPT_URL = window.ELIMU_ESTABLISHMENT_CONFIG.appsScriptUrl;

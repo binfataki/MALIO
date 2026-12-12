@@ -13,16 +13,17 @@
 <body>
   <header class="topbar">
     <div class="brand"><img src="../assets/school-logo.png" alt="Logo de l'établissement" onerror="this.style.display='none'"><div><strong>ELIMU Finance</strong><span>Consultation et saisie financière</span></div></div>
-    <div class="top-actions"><span id="networkBadge" class="badge">Hors connexion</span><button id="syncSupabase" class="button button-gold">Actualiser Supabase</button><button id="syncPc" class="button button-outline">Lire le PC (Wi‑Fi)</button></div>
+    <div class="top-actions"><span id="networkBadge" class="badge">Hors connexion</span><button id="syncSupabase" class="button button-gold">Actualiser Supabase</button></div>
   </header>
   <main id="app" class="shell"></main>
   <nav id="nav" class="bottom-nav" aria-label="Navigation principale">
-    <button data-view="dashboard" class="active">Tableau de bord</button><button data-view="operations">Opérations</button><button data-view="settings">Réglages</button>
+    <button data-view="operations" class="active">Opérations</button><button data-view="settings">Réglages</button>
   </nav>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="../shared-config.js?v=20261211-shared-1"></script>
   <script src="./config.js?v=20261211-shared-1"></script>
   <script src="./app.js" defer></script>
   <script src="./teacher-attendance.js" defer></script>
+  <script src="./student-lookup.js" defer></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ window.ELIMU_CONFIG = {
   supabaseUrl: window.ELIMU_ESTABLISHMENT_CONFIG.supabaseUrl,
   supabaseFunctionUrl: window.ELIMU_ESTABLISHMENT_CONFIG.supabaseFunctionUrl,
   supabasePublishableKey: window.ELIMU_ESTABLISHMENT_CONFIG.supabasePublishableKey,
+  webPushVapidPublicKey: window.ELIMU_ESTABLISHMENT_CONFIG.webPushVapidPublicKey,
   schoolId: window.ELIMU_SHARED_CONFIG.schoolId || "",
   role: window.ELIMU_SHARED_CONFIG.parentRole || "PARENTS",
   configVersion: window.ELIMU_SHARED_CONFIG.configVersion || ""

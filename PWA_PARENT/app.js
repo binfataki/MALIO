@@ -702,10 +702,27 @@ const App = {
   },
 
   async enableNotifications() {
-    if (typeof Notification === "undefined") return this.toast("Les notifications ne sont pas disponibles sur ce navigateur");
+    if (typeof Notification === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) return this.toast("Les notifications ne sont pas disponibles sur ce navigateur");
     const permission = await Notification.requestPermission();
+    if (permission === "granted") {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const applicationServerKey = this.base64ToUint8Array((window.ELIMU_CONFIG || {}).webPushVapidPublicKey || "");
+        if (!applicationServerKey.length) throw new Error("Clé de notification absente.");
+        const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+        await ELIMU_Api.directCall("parentPushSubscribe", { token: this.state.sessionToken, subscription, userAgent: navigator.userAgent });
+      } catch (error) {
+        this.toast(error.message || "Activation des notifications impossible");
+        this.render();
+        return;
+      }
+    }
     this.render();
     this.toast(permission === "granted" ? "Notifications activees" : "Notifications non autorisees");
+  },
+
+  base64ToUint8Array(value) {
+    try { const pad = "=".repeat((4 - value.length % 4) % 4); return Uint8Array.from(atob((value + pad).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)); } catch (_) { return new Uint8Array(); }
   },
 
   // ───────────── Vues ─────────────
@@ -806,7 +823,7 @@ const App = {
     const list = [...(raw.communiques && raw.communiques.length ? raw.communiques : (raw.communications || []))].sort((a, b) => this.communiqueTime(b) - this.communiqueTime(a));
     const latest = list[0], older = list.slice(1);
     const notifications = typeof Notification !== "undefined" && Notification.permission !== "granted"
-      ? `<div class="card notification-settings"><div><strong>Recevoir les nouveaux communiqués</strong><div class="meta">Le navigateur peut afficher une notification lorsque la page est ouverte.</div></div><button class="secondary" onclick="App.enableNotifications()">Activer</button></div>` : "";
+      ? `<button class="notification-cta" type="button" onclick="App.enableNotifications()">Activer les notifications de communiqués</button>` : "";
     // Les retours à la ligne sont rendus par white-space: pre-wrap (CSS), sans <br>.
     const childrenCta = `<button class="children-cta" type="button" onclick="App.showChildren()"><span class="children-cta-icon" aria-hidden="true">♙</span><span class="children-cta-text"><strong>MES ENFANTS</strong><small>Finances, absences et paiements</small></span><span class="child-arrow" aria-hidden="true">›</span></button>`;
     return `${childrenCta}<section class="page-heading"><span class="eyebrow">Accueil</span><h2>Communiqués de l’établissement</h2><p class="meta">Les informations importantes sont regroupées ici.</p></section>${latest ? `<div class="card announcements-priority"><div class="announcement-heading"><span><span class="announcement-label">Dernier communiqué</span><span class="announcement-title">${this.escapeHtml(latest.titre || "Communiqué")}</span></span><time class="announcement-date">${this.escapeHtml(this.communiqueDate(latest))}</time></div><div class="announcement-message">${this.escapeHtml(latest.message || "")}</div></div>` : `<div class="card"><div class="empty">Aucun communiqué disponible.</div></div>`}${older.length ? `<div class="card announcements-history"><details><summary>Voir les anciens communiqués (${older.length})</summary><div class="announcement-list">${older.map((c) => `<details class="announcement-item"><summary><span class="announcement-title">${this.escapeHtml(c.titre || "Communiqué")}</span><time class="announcement-date">${this.escapeHtml(this.communiqueDate(c))}</time></summary><div class="announcement-message">${this.escapeHtml(c.message || "")}</div></details>`).join("")}</div></details></div>` : ""}${notifications}${this.updatedLine()}`;
