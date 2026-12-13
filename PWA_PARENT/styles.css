@@ -77,6 +77,11 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .announcement-title{display:block;font-size:17px;font-weight:800;line-height:1.25;color:var(--primary);overflow-wrap:anywhere}
 .announcement-date{font-size:12px;color:var(--muted)}
 .announcement-message{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
+.announcement-message .announcement-greeting{display:block;color:var(--primary);font-weight:800}
+.announcement-message .announcement-date-key{display:inline-block;color:#0a5c9f;font-family:Georgia,serif;font-size:1.04em}
+.announcement-message .announcement-fees-key{color:#8e6814}
+.announcement-message .announcement-school-key{color:#b52b39}
+.announcement-message .announcement-other-key{color:#0b7a55}
 .announcement-item{border-bottom:1px solid var(--border);padding:4px 0}.announcement-item:last-child{border-bottom:0}
 .announcement-item summary{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:0 8px;list-style:none;font-weight:400}
 .announcement-item summary::-webkit-details-marker{display:none}

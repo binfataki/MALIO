@@ -6,7 +6,7 @@
 // uniquement l'affichage des paiements : aucun calcul financier n'est modifié ici.
 
 const App = {
-  state: { phone: "", data: null, branding: {}, view: "login", page: "home", selectedChild: "", loginMode: "qr", qrLoading: false, sessionToken: "", rememberDevice: false, syncPlan: null, fetchedAt: 0 },
+  state: { phone: "", data: null, branding: {}, view: "login", page: "home", selectedChild: "", loginMode: "qr", qrLoading: false, sessionToken: "", rememberDevice: false, pushEnabled: false, syncPlan: null, fetchedAt: 0 },
 
   PAYMENT_WINDOW_HOURS: 42,
   // Tolérance sur l'heure de l'appareil (paiement daté légèrement dans le futur).
@@ -680,6 +680,14 @@ const App = {
   },
   communiqueKey(c) { return String(c && (c.id || c.date_envoi || c.created_at || c.date) || "") + "|" + String(c && c.titre || ""); },
   communiqueMarkerKey(phone = this.state.phone) { return "parent_communique_seen_" + String(phone || "").replace(/\D/g, ""); },
+  formatAnnouncementMessage(value) {
+    return this.escapeHtml(value || "")
+      .replace(/^(Bonjour chers parents,)/m, '<strong class="announcement-greeting">$1</strong>')
+      .replace(/(Recouvrement prévu le [^.\n]+\.?)/g, '<strong class="announcement-date-key">$1</strong>')
+      .replace(/(Frais concernés\s*:)/g, '<strong class="announcement-fees-key">$1</strong>')
+      .replace(/(Scolarité\s*:)/g, '<strong class="announcement-school-key">$1</strong>')
+      .replace(/(Autres frais\s*\([^)]*\)\s*:)/g, '<strong class="announcement-other-key">$1</strong>');
+  },
 
   async initialiseCommuniqueMarker(data) {
     const list = [...((data && data.communiques) || [])].sort((a, b) => this.communiqueTime(b) - this.communiqueTime(a));
@@ -714,6 +722,7 @@ const App = {
         if (!applicationServerKey.length) throw new Error("Clé de notification absente.");
         const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
         await ELIMU_Api.directCall("parentPushSubscribe", { token: this.state.sessionToken, subscription, userAgent: navigator.userAgent });
+        this.state.pushEnabled = true;
       } catch (error) {
         this.toast(error.message || "Activation des notifications impossible");
         this.render();
@@ -732,8 +741,10 @@ const App = {
     try {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
-      if (!subscription) return;
+      this.state.pushEnabled = Boolean(subscription);
+      if (!subscription) { this.render(); return; }
       await ELIMU_Api.directCall("parentPushSubscribe", { token: this.state.sessionToken, subscription: subscription.toJSON(), userAgent: navigator.userAgent });
+      this.state.pushEnabled = true;
     } catch (_) {}
   },
 
@@ -838,11 +849,11 @@ const App = {
     const raw = Object.assign({ communiques: [] }, this.state.branding || {}, (this.state.data && this.state.data.etablissement) || {}, this.state.data || {});
     const list = [...(raw.communiques && raw.communiques.length ? raw.communiques : (raw.communications || []))].sort((a, b) => this.communiqueTime(b) - this.communiqueTime(a));
     const latest = list[0], older = list.slice(1);
-    const notifications = typeof Notification !== "undefined" && Notification.permission !== "granted"
+    const notifications = typeof Notification !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && !this.state.pushEnabled
       ? `<button class="notification-cta" type="button" onclick="App.enableNotifications()">Activer les notifications de communiqués</button>` : "";
     // Les retours à la ligne sont rendus par white-space: pre-wrap (CSS), sans <br>.
     const childrenCta = `<button class="children-cta" type="button" onclick="App.showChildren()"><span class="children-cta-icon" aria-hidden="true">♙</span><span class="children-cta-text"><strong>MES ENFANTS</strong><small>Finances, absences et paiements</small></span><span class="child-arrow" aria-hidden="true">›</span></button>`;
-    return `${childrenCta}<section class="page-heading"><span class="eyebrow">Accueil</span><h2>Communiqués de l’établissement</h2><p class="meta">Les informations importantes sont regroupées ici.</p></section>${latest ? `<div class="card announcements-priority"><div class="announcement-heading"><span><span class="announcement-label">Dernier communiqué</span><span class="announcement-title">${this.escapeHtml(latest.titre || "Communiqué")}</span></span><time class="announcement-date">${this.escapeHtml(this.communiqueDate(latest))}</time></div><div class="announcement-message">${this.escapeHtml(latest.message || "")}</div></div>` : `<div class="card"><div class="empty">Aucun communiqué disponible.</div></div>`}${older.length ? `<div class="card announcements-history"><details><summary>Voir les anciens communiqués (${older.length})</summary><div class="announcement-list">${older.map((c) => `<details class="announcement-item"><summary><span class="announcement-title">${this.escapeHtml(c.titre || "Communiqué")}</span><time class="announcement-date">${this.escapeHtml(this.communiqueDate(c))}</time></summary><div class="announcement-message">${this.escapeHtml(c.message || "")}</div></details>`).join("")}</div></details></div>` : ""}${notifications}${this.updatedLine()}`;
+    return `${childrenCta}<section class="page-heading"><span class="eyebrow">Accueil</span><h2>Communiqués de l’établissement</h2><p class="meta">Les informations importantes sont regroupées ici.</p></section>${latest ? `<div class="card announcements-priority"><div class="announcement-heading"><span><span class="announcement-label">Dernier communiqué</span><span class="announcement-title">${this.escapeHtml(latest.titre || "Communiqué")}</span></span><time class="announcement-date">${this.escapeHtml(this.communiqueDate(latest))}</time></div><div class="announcement-message">${this.formatAnnouncementMessage(latest.message)}</div></div>` : `<div class="card"><div class="empty">Aucun communiqué disponible.</div></div>`}${older.length ? `<div class="card announcements-history"><details><summary>Voir les anciens communiqués (${older.length})</summary><div class="announcement-list">${older.map((c) => `<details class="announcement-item"><summary><span class="announcement-title">${this.escapeHtml(c.titre || "Communiqué")}</span><time class="announcement-date">${this.escapeHtml(this.communiqueDate(c))}</time></summary><div class="announcement-message">${this.formatAnnouncementMessage(c.message)}</div></details>`).join("")}</div></details></div>` : ""}${notifications}${this.updatedLine()}`;
   },
 
   viewChildren() {
