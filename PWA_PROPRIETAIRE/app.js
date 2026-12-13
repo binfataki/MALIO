@@ -169,6 +169,18 @@
     if (!button || !window.isSecureContext) return;
     button.onclick = () => enablePush().catch(error => { $("#sync-status").textContent = error.message; });
   }
+  function offerFirstRunNotificationPrompt() {
+    if (!state.data || document.getElementById("push-first-run-prompt") || localStorage.getItem("elimu-owner-push-prompt-seen") === "1") return;
+    if (!window.isSecureContext || typeof Notification === "undefined" || Notification.permission !== "default" || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const overlay = document.createElement("div");
+    overlay.id = "push-first-run-prompt";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:100;background:rgba(4,20,48,.58);display:grid;place-items:center;padding:20px";
+    overlay.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="owner-push-first-run-title" style="width:min(430px,100%);background:#fff;border-radius:18px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.3);color:#12233f"><p style="margin:0 0 6px;color:#8e6814;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px">Notifications</p><h2 id="owner-push-first-run-title" style="margin:0 0 10px;color:#092c63;font-size:22px">Recevoir les alertes financières ?</h2><p style="margin:0 0 18px;color:#5b6b83">Autorisez les notifications sur ce téléphone pour recevoir les nouvelles opérations et alertes de l’établissement.</p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" data-push-dismiss style="min-height:44px;padding:0 14px;border:1px solid #d8e3f1;border-radius:10px;background:#fff;color:#092c63;font-weight:700">Plus tard</button><button type="button" data-push-allow style="min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#092c63;color:#fff;font-weight:700">Autoriser</button></div></section>';
+    const close = () => { localStorage.setItem("elimu-owner-push-prompt-seen", "1"); overlay.remove(); };
+    overlay.querySelector("[data-push-dismiss]").addEventListener("click", close);
+    overlay.querySelector("[data-push-allow]").addEventListener("click", async () => { try { await enablePush(); } finally { close(); } });
+    document.body.appendChild(overlay);
+  }
   function nextRefreshAt(now) {
     const current = now || new Date();
     for (const hour of REFRESH_HOURS) {
@@ -236,6 +248,7 @@
     renderPeriod();
     offerPushButton();
     rebindPushSubscription().catch(() => {});
+    offerFirstRunNotificationPrompt();
   }
   function renderPeriod() {
     const period = selectedPeriod(), rows = state.financial.filter(r => inPeriod(r.date, period)), s = state.data?.synthese || {}, currency = s.devise || "USD";

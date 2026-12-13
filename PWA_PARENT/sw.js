@@ -1,5 +1,5 @@
-const CACHE = "elimu-parent-pwa-20261213-rich-push-v6";
-const CORE = ["./", "./index.html", "./styles.css?v=20261213-rich-push-1", "./config.js?v=20261209-parent-photo-1", "../shared-config.js?v=20261211-shared-1", "./sync-schedule.js?v=20261209-refresh-1", "./portal-config.js?v=20261209-refresh-1", "./api.js?v=20261209-refresh-1", "./storage.js?v=20261209-refresh-1", "./app.js?v=20261213-rich-push-2", "./motion.js?v=20261209-refresh-1", "./motion.css?v=20261209-refresh-1", "./torch-enhancement.js?v=20261212-ui-3", "./auto-sync.js?v=20261213-auto-sync-1", "./manifest.webmanifest", "../assets/school-logo.png"];
+const CACHE = "elimu-parent-pwa-20261213-push-prompt-v7";
+const CORE = ["./", "./index.html", "./styles.css?v=20261213-rich-push-1", "./config.js?v=20261209-parent-photo-1", "../shared-config.js?v=20261211-shared-1", "./sync-schedule.js?v=20261209-refresh-1", "./portal-config.js?v=20261209-refresh-1", "./api.js?v=20261209-refresh-1", "./storage.js?v=20261209-refresh-1", "./app.js?v=20261213-push-prompt-3", "./motion.js?v=20261209-refresh-1", "./motion.css?v=20261209-refresh-1", "./torch-enhancement.js?v=20261212-ui-3", "./auto-sync.js?v=20261213-auto-sync-1", "./manifest.webmanifest", "../assets/school-logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(CORE.map((u) => c.add(u)))).then(() => self.skipWaiting()));

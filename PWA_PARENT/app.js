@@ -300,6 +300,20 @@ const App = {
     this.applyBranding();
     this.refreshStatusPill();
     this.syncScannerAfterRender();
+    this.offerFirstRunNotificationPrompt();
+  },
+
+  offerFirstRunNotificationPrompt() {
+    if (this.state.view !== "dashboard" || document.getElementById("push-first-run-prompt") || localStorage.getItem("elimu-parent-push-prompt-seen") === "1") return;
+    if (!window.isSecureContext || typeof Notification === "undefined" || Notification.permission !== "default" || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const overlay = document.createElement("div");
+    overlay.id = "push-first-run-prompt";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:100;background:rgba(4,20,48,.58);display:grid;place-items:center;padding:20px";
+    overlay.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="push-first-run-title" style="width:min(430px,100%);background:#fff;border-radius:18px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.3);color:#12233f"><p style="margin:0 0 6px;color:#8e6814;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px">Notifications</p><h2 id="push-first-run-title" style="margin:0 0 10px;color:#092c63;font-size:22px">Recevoir les informations de l’école ?</h2><p style="margin:0 0 18px;color:#5b6b83">Autorisez les notifications sur ce téléphone pour recevoir les communiqués et les informations concernant vos enfants.</p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" data-push-dismiss style="min-height:44px;padding:0 14px;border:1px solid #d8e3f1;border-radius:10px;background:#fff;color:#092c63;font-weight:700">Plus tard</button><button type="button" data-push-allow style="min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#092c63;color:#fff;font-weight:700">Autoriser</button></div></section>';
+    const close = () => { localStorage.setItem("elimu-parent-push-prompt-seen", "1"); overlay.remove(); };
+    overlay.querySelector("[data-push-dismiss]").addEventListener("click", close);
+    overlay.querySelector("[data-push-allow]").addEventListener("click", async () => { try { await this.enableNotifications(); } finally { close(); } });
+    document.body.appendChild(overlay);
   },
 
   updateContactLink() {
