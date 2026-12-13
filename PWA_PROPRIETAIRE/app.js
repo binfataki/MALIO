@@ -107,7 +107,7 @@
         const directResponse = await fetch(directUrl, { method: "POST", headers, body: JSON.stringify({ action: "ownerDashboard", code }), cache: "no-store" });
         const directData = await directResponse.json().catch(() => ({}));
         if (directResponse.ok && directData.ok) {
-          state.data = directData; saveCache(directData); render(directData); $("#cache-note").classList.add("hidden"); $("#sync-status").textContent = "À jour · Supabase"; startAutoRefresh(); offerPushButton(); return;
+          state.data = directData; saveCache(directData); render(directData); $("#cache-note").classList.add("hidden"); $("#sync-status").textContent = "À jour · Supabase"; startAutoRefresh(); offerPushButton(); rebindPushSubscription(); return;
         }
         if (directResponse.status === 401 || directResponse.status === 403 || directData.error === "ACCES_PROPRIETAIRE_REFUSE") {
           const error = new Error(directData.message || directData.error || "Code propriétaire refusé.");
@@ -127,7 +127,7 @@
     catch (e) { throw new Error(e.name === "AbortError" ? "Le service n'a pas répondu." : "Connexion impossible."); }
     finally { clearTimeout(timer); }
     if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Publication indisponible");
-    state.data = data; saveCache(data); render(data); $("#cache-note").classList.add("hidden"); $("#sync-status").textContent = "À jour · secours Google Sheets"; startAutoRefresh();
+    state.data = data; saveCache(data); render(data); $("#cache-note").classList.add("hidden"); $("#sync-status").textContent = "À jour · secours Google Sheets"; startAutoRefresh(); offerPushButton(); rebindPushSubscription();
   }
   function base64ToBytes(value) {
     const pad = "=".repeat((4 - value.length % 4) % 4);
@@ -151,6 +151,18 @@
     if (!response.ok || !data.ok) throw new Error(data.message || data.error || `Abonnement push impossible (${response.status}). Vérifiez le code propriétaire et le déploiement Supabase.`);
     $("#enable-notifications").textContent = "Notifications activées";
     $("#enable-notifications").disabled = true;
+  }
+  async function rebindPushSubscription() {
+    const cfg = window.ELIMU_ESTABLISHMENT_CONFIG || {};
+    if (!state.ownerCode || typeof Notification === "undefined" || Notification.permission !== "granted" || !window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (!subscription) return;
+    const response = await fetch(cfg.supabaseFunctionUrl, { method: "POST", headers: { "Content-Type": "application/json", ...(cfg.supabasePublishableKey ? { apikey: cfg.supabasePublishableKey } : {}) }, body: JSON.stringify({ action: "ownerPushSubscribe", code: state.ownerCode, subscription: subscription.toJSON(), userAgent: navigator.userAgent }), cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) return;
+    const button = $("#enable-notifications");
+    if (button) { button.textContent = "Notifications activées"; button.disabled = true; }
   }
   function offerPushButton() {
     const button = $("#enable-notifications");
@@ -223,6 +235,7 @@
     });
     renderPeriod();
     offerPushButton();
+    rebindPushSubscription().catch(() => {});
   }
   function renderPeriod() {
     const period = selectedPeriod(), rows = state.financial.filter(r => inPeriod(r.date, period)), s = state.data?.synthese || {}, currency = s.devise || "USD";
