@@ -179,7 +179,7 @@
       } else {
         startAutoRefresh();
       }
-    }, 30000);
+    }, 60000);
   }
   function render(data) {
     $("#login").classList.add("hidden"); $("#empty").classList.add("hidden"); $("#dashboard").classList.remove("hidden");
