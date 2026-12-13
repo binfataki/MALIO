@@ -112,6 +112,7 @@ const App = {
       this.state.page = "home";
       this.state.syncPolicy = data.syncPolicy || this.state.branding.syncPolicy || {};
       this.scheduleSync();
+      await this.rebindPushSubscription();
       await this.notifyNewCommunique(data);
     } catch (e) {
       // Une panne réseau ou un service momentanément indisponible ne doit jamais
@@ -540,6 +541,7 @@ const App = {
       if (!this.state.sessionToken && loggedIn) await ELIMU_Storage.clearParentSession();
       await this.cacheDashboard(data);
       if (this.state.sessionToken) await ELIMU_Storage.setParentSession({ token: this.state.sessionToken, sessionDay: this.todayKey(), expiresAt: Date.now() + Number(session.expiresIn || 0) * 1000 }, this.state.rememberDevice);
+      await this.rebindPushSubscription();
       if (sameFamily) await this.notifyNewCommunique(data); else await this.initialiseCommuniqueMarker(data);
       // Après un scan réussi, l'entrée « Scan » de l'historique devient l'accueil.
       try { window.history.replaceState({ page: "home", key: "" }, "", "#home"); } catch (_) {}
@@ -584,6 +586,7 @@ const App = {
           expiresAt: Date.now() + Number(session.expiresIn || 0) * 1000
         }, remember);
       }
+      await this.rebindPushSubscription();
       await this.initialiseCommuniqueMarker(data);
       this.render();
     } catch (e) {
@@ -719,6 +722,19 @@ const App = {
     }
     this.render();
     this.toast(permission === "granted" ? "Notifications activees" : "Notifications non autorisees");
+  },
+
+  // Réassocie silencieusement l'abonnement déjà autorisé au parent qui vient
+  // de se connecter. Aucun nouveau consentement n'est demandé au navigateur.
+  async rebindPushSubscription() {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted" || !this.state.sessionToken) return;
+    if (!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+      await ELIMU_Api.directCall("parentPushSubscribe", { token: this.state.sessionToken, subscription: subscription.toJSON(), userAgent: navigator.userAgent });
+    } catch (_) {}
   },
 
   base64ToUint8Array(value) {

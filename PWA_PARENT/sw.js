@@ -1,5 +1,5 @@
 const CACHE = "elimu-parent-pwa-20261212-communique-push-v4";
-const CORE = ["./", "./index.html", "./styles.css?v=20261209-parent-photo-1", "./config.js?v=20261209-parent-photo-1", "../shared-config.js?v=20261211-shared-1", "./sync-schedule.js?v=20261209-refresh-1", "./portal-config.js?v=20261209-refresh-1", "./api.js?v=20261209-refresh-1", "./storage.js?v=20261209-refresh-1", "./app.js?v=20261209-refresh-1", "./motion.js?v=20261209-refresh-1", "./motion.css?v=20261209-refresh-1", "./torch-enhancement.js?v=20261212-ui-3", "./manifest.webmanifest", "../assets/school-logo.png"];
+const CORE = ["./", "./index.html", "./styles.css?v=20261209-parent-photo-1", "./config.js?v=20261209-parent-photo-1", "../shared-config.js?v=20261211-shared-1", "./sync-schedule.js?v=20261209-refresh-1", "./portal-config.js?v=20261209-refresh-1", "./api.js?v=20261209-refresh-1", "./storage.js?v=20261209-refresh-1", "./app.js?v=20261213-session-push-1", "./motion.js?v=20261209-refresh-1", "./motion.css?v=20261209-refresh-1", "./torch-enhancement.js?v=20261212-ui-3", "./manifest.webmanifest", "../assets/school-logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(CORE.map((u) => c.add(u)))).then(() => self.skipWaiting()));
