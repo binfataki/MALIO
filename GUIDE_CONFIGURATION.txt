@@ -121,14 +121,27 @@ Ces valeurs restent côté Supabase et ne vont jamais dans une PWA.
 4. PROCÉDURE SIMPLE POUR UNE NOUVELLE ÉCOLE
 --------------------------------------------
 
-1. Ouvrir IMPORT_GITHUB/CONFIGURER_ECOLE.bat.
-2. Saisir l'URL Supabase.
-3. Saisir la clé Publishable/anon.
-4. Laisser le programme générer les tokens et les clés VAPID.
-5. Remplacer le logo dans assets/school-logo.png.
-6. Importer le contenu de IMPORT_GITHUB dans GitHub.
-7. Copier les valeurs de SUPABASE_SECRETS_ECOLE.txt dans Supabase Edge Functions.
-8. Ne pas importer SUPABASE_SECRETS_ECOLE.txt dans GitHub.
+1. Créer un nouveau projet Supabase pour l'école.
+2. Depuis PowerShell, exécuter :
+
+   cd "C:\Users\user\Desktop\NEW ELIMU\PROJET ELIMU\OTHERS\LOGICIEL_SOURCE\CONNEXES\MOBILE"
+   npx --yes supabase@2.122.1 link --project-ref NOUVEAU_PROJECT_REF
+   npx --yes supabase@2.122.1 db push --linked
+   npx --yes supabase@2.122.1 functions deploy portal-api --no-verify-jwt
+
+3. Copier caneva\.env vers le fichier .env du logiciel PC.
+4. Remplacer dans .env : SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY et
+   SUPABASE_SECRET_KEY.
+5. Copier caneva\shared-config.js vers IMPORT_GITHUB\shared-config.js.
+6. Remplacer dans shared-config.js : supabaseUrl et
+   supabasePublishableKey.
+7. Ajouter dans Supabase Edge Functions > Secrets les secrets indiqués
+   dans le dossier caneva. ELIMU_SUPABASE_SECRET_KEY doit être égal à
+   SUPABASE_SECRET_KEY du .env.
+8. Remplacer le logo de l'école dans les assets prévus.
+9. Importer uniquement le contenu de IMPORT_GITHUB dans GitHub.
+10. Ne jamais importer .env, la clé VAPID privée ou un fichier de secrets
+    dans GitHub.
 
 
 5. GOOGLE SHEETS DE SECOURS
