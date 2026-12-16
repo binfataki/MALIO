@@ -1,7 +1,7 @@
 (function () {
   function update() {
     document.querySelectorAll('.badge.source').forEach(function (el) {
-      if (el.textContent.trim() === 'Lecture seule') el.textContent = 'Encaissement actif';
+      if (el.textContent.trim() === 'Lecture seule') el.textContent = 'Liaison PC requise';
     });
     document.querySelectorAll('.hero p.muted').forEach(function (el) {
       if (el.textContent.includes('Les opérations restent saisies et validées')) {
