@@ -8,6 +8,12 @@
         el.textContent = 'Enregistrez les paiements depuis ce téléphone. Le PC ELIMU reste l’autorité de validation.';
       }
     });
+    var input = document.querySelector('#studentSearch');
+    if (input) {
+      input.placeholder = 'Nom ou matricule de l’élève';
+      var label = input.closest('.field') && input.closest('.field').querySelector('label');
+      if (label) label.textContent = 'Rechercher un élève ou un matricule';
+    }
   }
   update();
   new MutationObserver(update).observe(document.body, { childList: true, subtree: true });

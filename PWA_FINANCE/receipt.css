@@ -1,3 +1,7 @@
 .receipt-action{border:1px solid #d8a928;background:#fffaf0;color:#6b4d00;border-radius:8px;padding:8px 10px;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer;white-space:nowrap}
 .receipt-action:focus-visible{outline:3px solid #8cb7f0;outline-offset:2px}
 @media(max-width:850px){.receipt-action{grid-column:2 / -1;justify-self:start}}
+.finance-student-results{display:grid;gap:7px;margin-top:8px;max-height:320px;overflow:auto}
+.finance-student-result{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:1px solid #d5e0ef;border-radius:10px;background:#fff;color:#102b57;padding:11px 12px;cursor:pointer;font:inherit}
+.finance-student-result:hover,.finance-student-result:focus{border-color:#2463ae;background:#f4f8ff}
+.finance-student-result small{color:#61789d}
