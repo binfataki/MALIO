@@ -325,7 +325,25 @@ const App = {
     const whatsapp = String(value).replace(/[^0-9]/g, "").replace(/^0+/, "");
     const visible = this.state.view === "dashboard" && Boolean(whatsapp);
     panel.classList.toggle("hidden", !visible);
-    if (visible) link.href = `https://wa.me/${whatsapp}?text=Bonjour%20la%20direction`;
+    if (visible) {
+      const parent = data.parent || {};
+      const parentName = parent.name || data.parent_name || data.parentName || data.responsable_nom || "un parent";
+      const children = this.normalizedChildren();
+      const childText = children.map((child) => `${this.childName(child)} (classe ${this.readableClassName(child)})`).join(", ");
+      const message = children.length
+        ? `Bonjour la Direction, ici ${parentName}, parent de ${childText}.`
+        : `Bonjour la Direction, ici ${parentName}.`;
+      link.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+    }
+  },
+
+  readableClassName(child) {
+    const raw = String(child && (child.classe_nom || child.classe || child.className || "") || "").trim();
+    if (!raw) return "non renseignée";
+    const match = raw.match(/^\s*([MPS])\s*[\|/]\s*(.+)$/i);
+    if (!match) return raw;
+    const cycle = { M: "Maternelle", P: "Primaire", S: "Secondaire" }[match[1].toUpperCase()];
+    return `${cycle} ${match[2].trim()}`;
   },
 
   // ───────────── Navigation ─────────────
