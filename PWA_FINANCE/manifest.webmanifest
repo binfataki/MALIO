@@ -1,1 +1,13 @@
-{"name":"ELIMU Finance","short_name":"ELIMU Finance","start_url":"./","display":"standalone","background_color":"#f4f7fb","theme_color":"#0d2d66","lang":"fr","icons":[{"src":"../assets/pwa-icon.png","sizes":"1024x1024","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "ELIMU Finance",
+  "short_name": "ELIMU Finance",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0d2d66",
+  "lang": "fr",
+  "icons": [
+    { "src": "assets/school-logo.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }
+  ]
+}
