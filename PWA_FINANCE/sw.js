@@ -1,4 +1,4 @@
-const CACHE = 'elimu-finance-v6';
+const CACHE = 'elimu-finance-v7-local-ledger';
 const CORE = [
   './', './index.html', './config.js', './shared-config.js', './styles.css', './receipt.css',
   './app-v2.js', './finance-writable-ui.js', './manifest.webmanifest', './assets/school-logo.png'

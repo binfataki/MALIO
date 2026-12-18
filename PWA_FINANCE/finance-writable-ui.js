@@ -14,7 +14,7 @@
     });
     document.querySelectorAll('.hero p.muted').forEach(function (el) {
       if (el.textContent.includes('Les opérations restent saisies et validées')) {
-        setText(el, 'Enregistrez les paiements depuis ce téléphone. Le PC ELIMU reste l’autorité de validation.');
+        setText(el, 'Enregistrez les opérations localement lorsque le logiciel ELIMU est indisponible.');
       }
     });
     var input = document.querySelector('#studentSearch');
